@@ -29,7 +29,7 @@ public class Base {
 			}
 
 			driver = new ChromeDriver(options);
-			driver.manage().window().maximize();
+			//driver.manage().window().maximize();
 			driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(20));
 			driver.get(ps.getProperty("url"));	
 			
