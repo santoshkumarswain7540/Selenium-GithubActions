@@ -1,0 +1,9 @@
+utils\ExcelReader.class
+utils\LoggerHandler.class
+utils\Screenshot.class
+utils\Base.class
+utils\Reporter.class
+uiStore\HomePageLocators.class
+utils\WebDriverHelper.class
+page\HomePageObjects.class
+runner\Test_Run.class
