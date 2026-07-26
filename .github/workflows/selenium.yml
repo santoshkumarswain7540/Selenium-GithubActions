@@ -1,4 +1,4 @@
-name: Selenium Tests
+name: Selenium CI Pipeline
 
 on:
   push:
@@ -10,30 +10,71 @@ on:
       - main
 
 jobs:
-
-  test:
+  selenium-test:
 
     runs-on: ubuntu-latest
 
     steps:
 
-      - name: Checkout Repository
+      # Checkout repository
+      - name: Checkout Source Code
         uses: actions/checkout@v4
 
+      # Install Java
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '11'
+          cache: maven
 
-      - name: Cache Maven Packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.m2/repository
-          key: maven-${{ hashFiles('**/pom.xml') }}
+      # Install Google Chrome
+      - name: Setup Chrome
+        uses: browser-actions/setup-chrome@v1
 
-      - name: Build Project
-        run: mvn clean install
+      # Verify versions
+      - name: Verify Installation
+        run: |
+          java -version
+          mvn -version
+          google-chrome --version
 
-      - name: Execute TestNG Tests
+      # Clean project
+      - name: Clean Project
+        run: mvn clean
+
+      # Execute Tests
+      - name: Run Selenium Tests
         run: mvn test
+
+      # Upload TestNG Report
+      - name: Upload TestNG Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TestNG-Report
+          path: test-output/
+
+      # Upload Extent Report
+      - name: Upload Extent Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Extent-Report
+          path: reports/
+
+      # Upload Screenshots
+      - name: Upload Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Failure-Screenshots
+          path: screenshots/
+
+      # Upload Surefire Reports
+      - name: Upload Surefire Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Surefire-Reports
+          path: target/surefire-reports/
